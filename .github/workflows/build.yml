@@ -1,0 +1,62 @@
+name: Build and verify IIS Core
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - name: Fetch pinned BetterLoadingScreen
+        run: |
+          mkdir -p libs
+          cd libs
+          curl --fail --location --retry 3 -O https://github.com/GTNewHorizons/BetterLoadingScreen/releases/download/1.7.19-GTNH/betterloadingscreen-1.7.19-GTNH.jar
+          echo '9b780d3072f75846a9cfbf92c8ec1e83e3046414287321f59bf40d2953070218  betterloadingscreen-1.7.19-GTNH.jar' | sha256sum -c -
+      - run: bash gradlew --no-daemon test assemble snapshotProbe
+      - run: python3 verification/verify.py
+      - run: python3 -m unittest discover -s verification
+      - name: Prepare distribution
+        run: |
+          mkdir dist
+          cp build/libs/IdealIndustrialCoreMod-*.jar dist/
+          cd dist
+          sha256sum *.jar > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: idealindustrialcore
+          path: dist/
+          if-no-files-found: error
+  draft:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Draft release from verified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n idealindustrialcore -D dist
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          test -f "IdealIndustrialCoreMod-${GITHUB_REF_NAME#v}.jar"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes *.jar SHA256SUMS.txt
