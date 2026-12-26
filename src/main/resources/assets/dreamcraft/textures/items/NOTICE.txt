@@ -1,0 +1,1 @@
+itemMarsStoneDust.png — GTNewHorizons/NewHorizonsCoreMod, assets/dreamcraft/textures/items, GPL-3.0. https://github.com/GTNewHorizons/NewHorizonsCoreMod

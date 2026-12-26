@@ -1,5 +1,5 @@
 plugins { id("com.gtnewhorizons.gtnhconvention") }
-version = "0.1.0"
+version = "0.1.3"
 tasks.test { useJUnitPlatform() }
 configurations.testImplementation { extendsFrom(configurations.compileOnly.get()) }
 

@@ -2,6 +2,7 @@ package ru.iis.core;
 
 import cpw.mods.fml.common.*;
 import cpw.mods.fml.common.event.*;
+import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
 import net.minecraft.event.ClickEvent;
@@ -10,7 +11,7 @@ import net.minecraft.util.*;
 import net.minecraftforge.common.util.FakePlayer;
 import java.io.File;
 
-@Mod(modid="idealindustrialcore", name="Ideal Industrial Core Mod", version="0.1.0",
+@Mod(modid="idealindustrialcore", name="Ideal Industrial Core Mod", version="0.1.3",
     acceptableRemoteVersions="*")
 public final class IdealCore {
     static final String REPO = "https://github.com/blushymostly/Ideal-Industrial-Modpack";
@@ -20,8 +21,18 @@ public final class IdealCore {
 
     @Mod.EventHandler
     public void init(FMLPreInitializationEvent e) {
+        DreamcraftItems.register();
         settings = new Settings(e.getModConfigurationDirectory().toPath());
         FMLCommonHandler.instance().bus().register(this);
+    }
+
+    @Mod.EventHandler
+    public void remapItems(FMLMissingMappingsEvent event) {
+        for (FMLMissingMappingsEvent.MissingMapping mapping : event.get()) {
+            if (mapping.type == GameRegistry.Type.ITEM && "idealindustrialcore:MarsStoneDust".equals(mapping.name)) {
+                mapping.remap(GameRegistry.findItem("dreamcraft", "MarsStoneDust"));
+            }
+        }
     }
 
     @Mod.EventHandler

@@ -12,7 +12,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
 
-/** Client-only adapter for BetterLoadingScreen 1.7.19-GTNH and CustomMainMenu 1.9.2. */
+/** Client-only adapter for BetterLoadingScreen 1.7.19-GTNH and CustomMainMenu (legacy and GTNH). */
 @IFMLLoadingPlugin.MCVersion("1.7.10")
 @IFMLLoadingPlugin.TransformerExclusions({"ru.iis.core.bootstrap."})
 public final class IdealPlugin implements IFMLLoadingPlugin, IEarlyMixinLoader {

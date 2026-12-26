@@ -9,7 +9,7 @@ import com.gtnewhorizon.gtnhmixins.LateMixin;
 public final class MenuLoader implements ILateMixinLoader {
     public String getMixinConfig() { return "mixins.idealindustrialcore.late.json"; }
     public List<String> getMixins(Set<String> mods) {
-        return FMLLaunchHandler.side().isClient() && mods.contains("CustomMainMenu")
+        return FMLLaunchHandler.side().isClient() && (mods.contains("custommainmenu") || mods.contains("CustomMainMenu"))
             ? Collections.singletonList("SplashMixin") : Collections.emptyList();
     }
 }
